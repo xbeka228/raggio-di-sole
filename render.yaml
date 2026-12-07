@@ -1,0 +1,23 @@
+# Render Blueprint: один веб-сервис (Express отдаёт и API, и собранный React)
+services:
+  - type: web
+    name: raggio-di-sole
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm run build:render
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        value: file:./prod.db   # SQLite; на free-плане файл сбрасывается при перезапуске (см. README → Деплой)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_IF_EMPTY
+        value: "1"
+    # Чтобы заказы и пользователи сохранялись между перезапусками (платный план):
+    #   plan: starter
+    #   disk: { name: data, mountPath: /var/data, sizeGB: 1 }
+    #   и DATABASE_URL = file:/var/data/prod.db

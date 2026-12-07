@@ -78,6 +78,8 @@ const photos = (i: number) => {
   return JSON.stringify(Array.from({ length: photoCounts[legacy] }, (_, n) => `/images/products/p${String(legacy + 1).padStart(2, '0')}-${n + 1}.jpg`));
 };
 async function main() {
+  // На Render сид запускается при каждом старте: если товары уже есть — ничего не трогаем
+  if (process.env.SEED_IF_EMPTY === '1' && (await prisma.product.count()) > 0) return console.log('Seed пропущен: данные уже есть');
   await prisma.review.deleteMany();
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
